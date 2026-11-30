@@ -131,6 +131,12 @@
           "manifestSchemaVersion": 10,
           "packageUrl": "https://github.com/aidevs-pt/arrumo-plugin-higgsfield/releases/download/v0.2.0/higgsfield-0.2.0.zip",
           "sha256": "8bc768f5e7f7dfcb25c7b8513ab58723ae0e02363423c7b6821c3f0822d9f3ba"
+        },
+        {
+          "version": "0.2.1",
+          "manifestSchemaVersion": 10,
+          "packageUrl": "https://github.com/aidevs-pt/arrumo-plugin-higgsfield/releases/download/v0.2.1/higgsfield-0.2.1.zip",
+          "sha256": "e4c41a63cf55b87702fad8cabe9375e6f5e169026e8a9acbad48e0797359d1f8"
         }
       ]
     },

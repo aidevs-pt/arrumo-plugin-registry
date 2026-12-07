@@ -61,6 +61,12 @@
           "manifestSchemaVersion": 18,
           "packageUrl": "https://github.com/aidevs-pt/arrumo-plugin-claude-code/releases/download/v0.1.4/claude-code-0.1.4.zip",
           "sha256": "90419ce4e8f4ef947f9011a0d1c96596ffe11fe3b2c8d6515290f2057dfda6dd"
+        },
+        {
+          "version": "0.1.5",
+          "manifestSchemaVersion": 19,
+          "packageUrl": "https://github.com/aidevs-pt/arrumo-plugin-claude-code/releases/download/v0.1.5/claude-code-0.1.5.zip",
+          "sha256": "dc8acb0be78be47a0b9ee700a7c29b79b53d89c5a22abc7c2a5dc10f9fabd1fe"
         }
       ]
     },

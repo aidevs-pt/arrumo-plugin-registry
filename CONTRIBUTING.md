@@ -26,6 +26,12 @@ python -m unittest discover -s tests
 
 - **Only DEVS AI adds or changes catalog entries and releases.** To propose a new official
   plugin, open an issue with a link to its repository.
+- **A plugin release reaches every compatible Arrumo at once.** The stable app and the beta read
+  the same catalog, so a release added here is offered to both right away. Test it with the
+  current stable version of Arrumo before adding it. A release that needs a newer manifest schema
+  is only offered to apps that understand that schema.
+- **The catalog's format doesn't gain fields.** Installed copies of Arrumo refuse a catalog with
+  fields they don't know.
 - **Small, focused commits** with [Conventional Commits](https://www.conventionalcommits.org/)
   messages, such as `fix(render): keep the last frame when a clip ends early`.
 - **Tests for behaviour changes.** Bug fixes include a test that fails without the fix.

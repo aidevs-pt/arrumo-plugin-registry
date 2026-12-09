@@ -15,6 +15,8 @@ MAX_PACKAGE = 16 * 1024 * 1024
 MAX_MANIFEST = 64 * 1024
 SCHEMA = Path(__file__).resolve().parent.parent / "catalog.schema.json"
 IDENTIFIER = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
+# An Arrumo build finds the release it bundles by its package's SHA-256.
+SAME_PACKAGE = "An Arrumo build stops when two releases of a plugin share a package: add a release only when its package changed."
 VERSION = re.compile(
     r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
     r"(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?"
@@ -80,6 +82,7 @@ def read_catalog(path):
             raise ValueError(f"Invalid or duplicate plugin ID: {plugin_id}")
         check_url(plugin["repository"])
         releases = {}
+        packages = {}
         for release in plugin.get("releases", []):
             version = release["version"]
             check_version(version)
@@ -90,6 +93,9 @@ def read_catalog(path):
             if not re.fullmatch(r"[0-9A-Fa-f]{64}", release["sha256"]):
                 raise ValueError(f"Invalid SHA-256 for {plugin_id} {version}")
             check_url(release["packageUrl"])
+            earlier = packages.setdefault(release["sha256"].lower(), version)
+            if earlier != version:
+                raise ValueError(f"{plugin_id} {version} has the same package as {earlier}. {SAME_PACKAGE}")
             releases[version] = release
         plugins[plugin_id] = releases
     return catalog, plugins

@@ -12,7 +12,7 @@ import sys
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_catalog import check_url, check_version  # noqa: E402
+from check_catalog import SAME_PACKAGE, check_url, check_version  # noqa: E402
 
 
 def add_release(catalog_path, plugin_id, version, package, package_url):
@@ -26,6 +26,10 @@ def add_release(catalog_path, plugin_id, version, package, package_url):
     if any(release["version"] == version for release in releases):
         raise ValueError(f"{plugin_id} {version} is already in the catalog")
     data = package.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    earlier = next((release["version"] for release in releases if release["sha256"].lower() == digest), None)
+    if earlier is not None:
+        raise ValueError(f"{plugin_id} {version} has the same package as {earlier}. {SAME_PACKAGE}")
     with zipfile.ZipFile(package) as archive:
         manifest = json.loads(archive.read("manifest.json"))
     if manifest.get("id") != plugin_id:
@@ -34,7 +38,7 @@ def add_release(catalog_path, plugin_id, version, package, package_url):
         "version": version,
         "manifestSchemaVersion": manifest["schemaVersion"],
         "packageUrl": package_url,
-        "sha256": hashlib.sha256(data).hexdigest(),
+        "sha256": digest,
     })
     catalog_path.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return releases[-1]

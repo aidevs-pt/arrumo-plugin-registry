@@ -29,13 +29,9 @@ def stage_defaults(catalog_path, output, selections):
                 raise ValueError(f"Plugin is absent from the default list: {plugin_id}")
             if plugin_id in staged:
                 raise ValueError(f"Default plugin selected more than once: {plugin_id}")
-            entries = releases[plugin_id]
-            release = entries.get(version)
+            release = releases[plugin_id].get(version)
             if release is None:
                 raise ValueError(f"Default release is absent from the catalog: {plugin_id} {version}")
-            digest = release["sha256"].lower()
-            if sum(entry["sha256"].lower() == digest for entry in entries.values()) != 1:
-                raise ValueError(f"Default ZIP digest matches multiple releases: {plugin_id}")
             data = verify_zip(Path(archive), plugin_id, release)
             (pending / f"{plugin_id}.zip").write_bytes(data)
             staged.add(plugin_id)

@@ -69,6 +69,22 @@ class RegistryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no plugin missing"):
             add_release(self.catalog, "missing", "1.0.0", self.archive, url)
 
+    def test_refuses_a_package_an_earlier_release_has(self):
+        plugin = {key: value for key, value in self.plugin.items() if key != "releases"}
+        self.write_catalog(plugin)
+        url = "https://example.org/fixture-1.0.0.zip"
+        add_release(self.catalog, "fixture", "1.0.0", self.archive, url)
+        before = self.catalog.read_bytes()
+        with self.assertRaisesRegex(ValueError, "same package as 1.0.0"):
+            add_release(self.catalog, "fixture", "1.0.1", self.archive, url)
+        self.assertEqual(self.catalog.read_bytes(), before)
+        repeated = dict(self.release, version="1.0.1", sha256=self.release["sha256"].upper())
+        self.write_catalog(dict(self.plugin, releases=[self.release, repeated]))
+        with self.assertRaisesRegex(ValueError, "fixture 1.0.1 has the same package as 1.0.0"):
+            load_catalog(self.catalog)
+        self.write_catalog(self.plugin, dict(self.plugin, id="other"))
+        self.assertEqual(set(load_catalog(self.catalog)), {"fixture", "other"})
+
     def test_rejects_duplicate_plugins_and_releases(self):
         self.write_catalog(self.plugin, self.plugin)
         with self.assertRaisesRegex(ValueError, "duplicate plugin ID"):
@@ -96,15 +112,11 @@ class RegistryTest(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             stage_defaults(self.catalog, output, selection)
 
-    def test_rejects_non_defaults_and_ambiguous_release_digests(self):
+    def test_rejects_non_defaults(self):
         self.write_catalog(self.plugin)
         output = self.root / "staged"
         selection = [("fixture", "1.0.0", self.archive)]
         with self.assertRaisesRegex(ValueError, "default list"):
-            stage_defaults(self.catalog, output, selection)
-        second_release = dict(self.release, version="2.0.0")
-        self.write_catalog(dict(self.plugin, default=True, releases=[self.release, second_release]))
-        with self.assertRaisesRegex(ValueError, "multiple releases"):
             stage_defaults(self.catalog, output, selection)
         self.assertFalse(output.exists())
 

@@ -30,6 +30,9 @@ python -m unittest discover -s tests
   the same catalog, so a release added here is offered to both right away. Test it with the
   current stable version of Arrumo before adding it. A release that needs a newer manifest schema
   is only offered to apps that understand that schema.
+- **A release is added only when its package changed.** An Arrumo build finds the release it
+  bundles by the package's SHA-256 and stops when two releases of a plugin share one. A change to
+  a plugin's tests or workflows alone needs no release.
 - **The catalog's format doesn't gain fields.** Installed copies of Arrumo refuse a catalog with
   fields they don't know.
 - **Small, focused commits** with [Conventional Commits](https://www.conventionalcommits.org/)
